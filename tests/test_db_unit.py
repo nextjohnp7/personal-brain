@@ -401,3 +401,34 @@ def test_relevance_title_outranks_body(db_mode):
             f"Title match should outrank body match: {results[0]['_relevance']} vs {results[1]['_relevance']}"
     finally:
         conn.close()
+
+
+# ---------- Prioritas 0 — Email extraction regression ----------
+def test_extract_entities_from_message_email_regex():
+    """P0-04: extract_entities_from_message() harus mengekstrak email
+    dengan benar. Regex sebelumnya menggunakan (2,) di dalam character
+    class yang membuat email tidak pernah terdeteksi."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
+    from brain_integration import extract_entities_from_message
+
+    # Email standar
+    result = extract_entities_from_message(
+        "Kontak saya adalah john.doe@example.com dan jane@company.co.id"
+    )
+    assert "john.doe@example.com" in result["emails"], \
+        f"Expected john.doe@example.com in {result['emails']}"
+    assert "jane@company.co.id" in result["emails"], \
+        f"Expected jane@company.co.id in {result['emails']}"
+
+    # Email dengan subdomain dan TLD panjang
+    result = extract_entities_from_message(
+        "Email: user@mail.server.example.org"
+    )
+    assert "user@mail.server.example.org" in result["emails"], \
+        f"Expected user@mail.server.example.org in {result['emails']}"
+
+    # Tidak ada email → list kosong, tidak crash
+    result = extract_entities_from_message("Halo, apa kabar?")
+    assert result["emails"] == []

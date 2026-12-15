@@ -220,7 +220,7 @@ def synthesize_answer(user_message, brain_context, agent_response):
 def extract_entities_from_message(message):
     """Extract entities (person names, emails, topics) from user message."""
     entities = {"people": [], "emails": [], "topics": []}
-    email_matches = re.findall(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z](2,)', message)
+    email_matches = re.findall(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', message)
     entities["emails"] = list(set(email_matches))
     name_patterns = re.findall(
         r'(?:with|from|for|to)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)',
